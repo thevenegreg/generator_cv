@@ -1,0 +1,177 @@
+{% extends 'generator/base.html' %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-lg shadow-lg transition-colors">
+    <h2 class="text-2xl font-bold mb-6 text-blue-600 dark:text-blue-400 border-b pb-2 dark:border-gray-600">Crear tu CV ATS-Optimizado</h2>
+    
+    <form id="cv-form" method="POST" action="{% url 'cv_form' %}">
+        {% csrf_token %}
+        
+        <!-- Información personal -->
+        <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-blue-800 dark:text-blue-300"><i class="fas fa-user mr-2"></i>Información Personal</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Nombre completo*</label>
+                    <input type="text" name="full_name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Email*</label>
+                    <input type="email" name="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Teléfono</label>
+                    <input type="text" name="phone" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Dirección</label>
+                    <input type="text" name="address" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2">LinkedIn</label>
+                    <input type="url" name="linkedin" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400" placeholder="https://linkedin.com/in/tu-perfil">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resumen profesional -->
+        <div class="mb-6 p-4 bg-green-50 dark:bg-green-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-green-800 dark:text-green-300"><i class="fas fa-star mr-2"></i>Resumen Profesional*</h3>
+            <textarea name="professional_summary" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-green-400" required 
+                      onblur="analyzeText(this.value, 'summary-analysis')"></textarea>
+            <div class="mt-2 text-sm">
+                <p class="font-medium dark:text-gray-300">Análisis de palabras clave:</p>
+                <div id="summary-analysis" class="p-2 bg-white dark:bg-gray-700 rounded border mt-1 dark:border-gray-600 transition-colors">
+                    <p class="text-gray-500 dark:text-gray-400">Escribe tu resumen para analizar las palabras clave...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Experiencia laboral -->
+        <div class="mb-6 p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-purple-800 dark:text-purple-300"><i class="fas fa-briefcase mr-2"></i>Experiencia Laboral*</h3>
+            <textarea name="experience" rows="5" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-purple-400" required
+                      onblur="analyzeText(this.value, 'experience-analysis')"></textarea>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Incluye tu experiencia en orden cronológico inverso. Formato: Puesto, Empresa, Fechas, Descripción de responsabilidades y logros.</p>
+            <div class="mt-2 text-sm">
+                <p class="font-medium dark:text-gray-300">Análisis de palabras clave:</p>
+                <div id="experience-analysis" class="p-2 bg-white dark:bg-gray-700 rounded border mt-1 dark:border-gray-600 transition-colors">
+                    <p class="text-gray-500 dark:text-gray-400">Escribe tu experiencia para analizar las palabras clave...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Educación -->
+        <div class="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-yellow-800 dark:text-yellow-300"><i class="fas fa-graduation-cap mr-2"></i>Educación*</h3>
+            <textarea name="education" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-yellow-400" required></textarea>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Incluye tu formación académica en orden cronológico inverso.</p>
+        </div>
+        
+        <!-- Habilidades -->
+        <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-red-800 dark:text-red-300"><i class="fas fa-tools mr-2"></i>Habilidades*</h3>
+            <textarea name="skills" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-red-400" required
+                      onblur="analyzeText(this.value, 'skills-analysis')"></textarea>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Lista tus habilidades técnicas y blandas separadas por comas.</p>
+            <div class="mt-2 text-sm">
+                <p class="font-medium dark:text-gray-300">Análisis de palabras clave:</p>
+                <div id="skills-analysis" class="p-2 bg-white dark:bg-gray-700 rounded border mt-1 dark:border-gray-600 transition-colors">
+                    <p class="text-gray-500 dark:text-gray-400">Escribe tus habilidades para analizar las palabras clave...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Idiomas -->
+        <div class="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-indigo-800 dark:text-indigo-300"><i class="fas fa-language mr-2"></i>Idiomas</h3>
+            <textarea name="languages" rows="2" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-400"></textarea>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Ejemplo: Español: Nativo, Inglés: Avanzado, Francés: Intermedio</p>
+        </div>
+        
+        <!-- Certificaciones -->
+        <div class="mb-6 p-4 bg-pink-50 dark:bg-pink-900/30 rounded-lg transition-colors">
+            <h3 class="text-xl font-semibold mb-4 text-pink-800 dark:text-pink-300"><i class="fas fa-award mr-2"></i>Certificaciones</h3>
+            <textarea name="certifications" rows="2" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-pink-400"></textarea>
+        </div>
+        
+        <div class="flex flex-col md:flex-row justify-between mt-8 space-y-4 md:space-y-0">
+            <button type="button" onclick="clearForm()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                <i class="fas fa-trash-alt mr-2"></i>Limpiar
+            </button>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                <i class="fas fa-eye mr-2"></i>Vista Previa
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+// Función para analizar el texto y encontrar palabras clave
+function analyzeText(text, elementId) {
+    if (!text.trim()) {
+        document.getElementById(elementId).innerHTML = '<p class="text-gray-500 dark:text-gray-400">Escribe contenido para analizar las palabras clave...</p>';
+        return;
+    }
+    
+    // Mostrar indicador de carga
+    document.getElementById(elementId).innerHTML = '<p class="text-gray-500 dark:text-gray-400">Analizando...</p>';
+    
+    // Llamar a la API Django para analizar palabras clave
+    fetch("{% url 'analyze_keywords' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ text: text })
+    })
+    .then(response => response.json())
+    .then(data => {
+        let html = '';
+        if (data.keywords.length > 0) {
+            html += `<p class="text-green-600 dark:text-green-400 font-medium">Palabras clave encontradas (${data.keywords.length}):</p>`;
+            html += `<div class="flex flex-wrap mt-1">`;
+            data.keywords.forEach(keyword => {
+                html += `<span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-medium mr-1 mb-1 px-2 py-1 rounded">${keyword}</span>`;
+            });
+            html += `</div>`;
+            html += `<p class="mt-2 dark:text-gray-300">Puntuación ATS: <span class="font-semibold">${data.score}/100</span></p>`;
+            
+            if (data.suggestions.length > 0) {
+                html += `<p class="mt-2 font-medium dark:text-gray-300">Sugerencias:</p>`;
+                html += `<ul class="list-disc list-inside text-sm dark:text-gray-400">`;
+                data.suggestions.forEach(suggestion => {
+                    html += `<li>${suggestion}</li>`;
+                });
+                html += `</ul>`;
+            }
+        } else {
+            html += '<p class="text-red-500 dark:text-red-400">No se encontraron palabras clave relevantes para ATS.</p>';
+            html += '<p class="text-sm mt-1 dark:text-gray-400">Considera añadir más palabras clave específicas de tu industria.</p>';
+        }
+        
+        document.getElementById(elementId).innerHTML = html;
+    })
+    .catch(error => {
+        document.getElementById(elementId).innerHTML = '<p class="text-red-500 dark:text-red-400">Error al analizar el texto.</p>';
+        console.error('Error:', error);
+    });
+}
+
+// Función para limpiar el formulario
+function clearForm() {
+    if (confirm('¿Estás seguro de que quieres limpiar todo el formulario? Se perderán todos los datos.')) {
+        document.getElementById('cv-form').reset();
+        // Limpiar también los análisis de palabras clave
+        const analysisElements = document.querySelectorAll('[id$="analysis"]');
+        analysisElements.forEach(element => {
+            element.innerHTML = '<p class="text-gray-500 dark:text-gray-400">Escribe contenido para analizar las palabras clave...</p>';
+        });
+    }
+}
+</script>
+{% endblock %}

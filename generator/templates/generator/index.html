@@ -1,0 +1,52 @@
+{% extends 'generator/base.html' %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg transition-colors">
+    <h2 class="text-3xl font-bold text-center mb-6 text-blue-600 dark:text-blue-400">Generador de CVs Optimizados para ATS</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg shadow transition-colors">
+            <div class="text-center text-blue-600 dark:text-blue-400 mb-2">
+                <i class="fas fa-search fa-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-center mb-2 dark:text-white">Análisis de Palabras Clave</h3>
+            <p class="text-gray-700 dark:text-gray-300">Identifica las palabras clave más relevantes para los sistemas ATS y mejora tu visibilidad.</p>
+        </div>
+        
+        <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg shadow transition-colors">
+            <div class="text-center text-green-600 dark:text-green-400 mb-2">
+                <i class="fas fa-lightbulb fa-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-center mb-2 dark:text-white">Sugerencias de Mejora</h3>
+            <p class="text-gray-700 dark:text-gray-300">Recibe recomendaciones personalizadas para optimizar tu CV y superar los filtros automáticos.</p>
+        </div>
+        
+        <div class="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg shadow transition-colors">
+            <div class="text-center text-purple-600 dark:text-purple-400 mb-2">
+                <i class="fas fa-file-pdf fa-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-center mb-2 dark:text-white">Exportación a PDF/HTML</h3>
+            <p class="text-gray-700 dark:text-gray-300">Genera tu CV en formatos compatibles con ATS y listos para enviar a reclutadores.</p>
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="{% url 'cv_form' %}" class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300 inline-block">
+            <i class="fas fa-plus-circle mr-2"></i>Comenzar a Crear tu CV
+        </a>
+    </div>
+    
+    <div class="mt-8 bg-gray-50 dark:bg-gray-700 p-6 rounded-lg shadow transition-colors">
+        <h3 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">¿Qué es un ATS y por qué optimizar tu CV?</h3>
+        <p class="text-gray-700 dark:text-gray-300 mb-4">
+            Los Sistemas de Seguimiento de Candidatos (ATS) son software que utilizan las empresas para gestionar 
+            el proceso de reclutamiento. Estos sistemas filtran y clasifican los CVs antes de que lleguen a un reclutador humano.
+        </p>
+        <p class="text-gray-700 dark:text-gray-300">
+            Optimizar tu CV para ATS aumenta significativamente tus posibilidades de ser seleccionado para una entrevista. 
+            Nuestra herramienta te ayuda a incorporar las palabras clave adecuadas, utilizar un formato compatible y 
+            destacar las habilidades más relevantes para el puesto que buscas.
+        </p>
+    </div>
+</div>
+{% endblock %}

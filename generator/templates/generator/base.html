@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de CVs ATS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .footer-fixed {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .footer-fixed main {
+            flex: 1 0 auto;
+        }
+        .footer-fixed footer {
+            flex-shrink: 0;
+        }
+        
+        /* Estilos para el toggle switch mejorado y simplificado */
+        .theme-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 60px;
+            height: 28px;
+            background: #4B5563;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            left: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .theme-toggle.active {
+            background: #F59E0B;
+        }
+        
+        .theme-toggle.active::before {
+            transform: translateX(32px);
+        }
+        
+        .theme-toggle i {
+            position: absolute;
+            font-size: 12px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle .moon-icon {
+            left: 8px;
+            opacity: 1;
+        }
+        
+        .theme-toggle .sun-icon {
+            right: 8px;
+            opacity: 0;
+        }
+        
+        .theme-toggle.active .moon-icon {
+            opacity: 0;
+        }
+        
+        .theme-toggle.active .sun-icon {
+            opacity: 1;
+        }
+        
+        /* Transiciones suaves para el modo oscuro */
+        .transition-slow {
+            transition: all 0.3s ease;
+        }
+        
+        /* Efecto de confeti */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-100 dark:bg-gray-900 transition-slow">
+    <div class="footer-fixed">
+        <nav class="bg-blue-600 text-white p-4 shadow-md dark:bg-gray-800 transition-slow">
+            <div class="container mx-auto flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center justify-between w-full md:w-auto">
+                    <h1 class="text-2xl font-bold"><i class="fas fa-file-alt mr-2"></i>Generador de CVs ATS</h1>
+                </div>
+                <div class="flex items-center mt-4 md:mt-0">
+                    <div class="flex flex-wrap justify-center items-center">
+                        <a href="{% url 'index' %}" class="mx-2 hover:text-blue-200 py-1 transition-slow">Inicio</a>
+                        <a href="{% url 'cv_form' %}" class="mx-2 hover:text-blue-200 py-1 transition-slow">Crear CV</a>
+                    </div>
+                    <!-- Botón de toggle simplificado -->
+                    <div class="theme-toggle ml-4" id="theme-toggle">
+                        <i class="fas fa-moon moon-icon"></i>
+                        <i class="fas fa-sun sun-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container mx-auto p-4 mt-4 transition-slow">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <footer class="bg-blue-600 text-white p-4 mt-8 dark:bg-gray-800 transition-slow">
+            <div class="container mx-auto text-center">
+                <p>&copy; 2025 Generador de CVs ATS - Optimizado para sistemas de seguimiento de candidatos</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts personalizados -->
+    {% block scripts %}
+    <script>
+        // Funcionalidad simplificada para el modo oscuro/claro
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        // Comprobar preferencia guardada o del sistema
+        const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        
+        // Aplicar tema inicial
+        if (savedTheme === 'dark') {
+            htmlElement.classList.add('dark');
+            themeToggle.classList.add('active');
+        } else {
+            htmlElement.classList.remove('dark');
+            themeToggle.classList.remove('active');
+        }
+        
+        // Función para cambiar el tema
+        function toggleTheme() {
+            const isDark = htmlElement.classList.contains('dark');
+            
+            if (isDark) {
+                htmlElement.classList.remove('dark');
+                themeToggle.classList.remove('active');
+                localStorage.setItem('theme', 'light');
+                createConfettiEffect();
+            } else {
+                htmlElement.classList.add('dark');
+                themeToggle.classList.add('active');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        // Añadir event listener al toggle
+        themeToggle.addEventListener('click', toggleTheme);
+        
+        // Detectar cambios en la preferencia del sistema
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (!localStorage.getItem('theme')) {
+                if (event.matches) {
+                    htmlElement.classList.add('dark');
+                    themeToggle.classList.add('active');
+                } else {
+                    htmlElement.classList.remove('dark');
+                    themeToggle.classList.remove('active');
+                }
+            }
+        });
+        
+        // Efecto de confeti para una transición más divertida
+        function createConfettiEffect() {
+            const confettiCount = 20;
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.width = '100%';
+            container.style.height = '100%';
+            container.style.pointerEvents = 'none';
+            container.style.zIndex = '9999';
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '6px';
+                confetti.style.height = '6px';
+                confetti.style.backgroundColor = ['#f59e0b', '#fbbf24', '#fcd34d', '#fde68a'][Math.floor(Math.random() * 4)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.top = '60px';
+                confetti.style.left = `${Math.random() * 100}%`;
+                
+                // Aplicar animación
+                confetti.style.animation = `confetti-fall ${1 + Math.random() * 2}s linear forwards`;
+                
+                container.appendChild(confetti);
+            }
+            
+            document.body.appendChild(container);
+            setTimeout(() => container.remove(), 3000);
+        }
+    </script>
+    {% endblock %}
+</body>
+</html>

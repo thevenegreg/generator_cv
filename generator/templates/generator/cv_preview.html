@@ -1,0 +1,314 @@
+{% extends 'generator/base.html' %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-lg shadow-lg transition-colors">
+    <h2 class="text-2xl font-bold mb-6 text-blue-600 dark:text-blue-400 border-b pb-2 dark:border-gray-600">Vista Previa de tu CV</h2>
+    
+    <!-- Contenedor principal con tamaño A4 para previsualización -->
+    <div id="cv-content" class="border p-6 md:p-8 mb-6 dark:border-gray-600 bg-white text-gray-800 transition-colors mx-auto" style="max-width: 210mm; font-family: Arial, sans-serif;">
+        <!-- Información personal -->
+        <div class="text-center mb-6">
+            <h1 class="text-xl font-bold mb-1" style="font-size: 18pt;">{{ full_name }}</h1>
+            <h2 class="text-md font-semibold mb-2" style="font-size: 12pt;">Desarrollador Full Stack Junior</h2>
+            <div class="text-sm mb-1" style="font-size: 10pt;">
+                {% if phone %}<span class="mx-1"><i class="fas fa-phone mr-1"></i>{{ phone }}</span>{% endif %}
+                {% if email %}<span class="mx-1">| <i class="fas fa-envelope mr-1"></i>{{ email }}</span>{% endif %}
+                {% if address %}<span class="mx-1">| <i class="fas fa-map-marker-alt mr-1"></i>{{ address }}</span>{% endif %}
+            </div>
+            {% if linkedin %}
+            <div class="text-sm" style="font-size: 10pt;">
+                <span class="mx-1"><i class="fab fa-linkedin mr-1"></i>{{ linkedin }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Resumen profesional -->
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">RESUMEN PROFESIONAL</h2>
+            <p class="text-justify text-sm" style="font-size: 10pt; line-height: 1.4;">{{ professional_summary }}</p>
+        </div>
+        
+        <!-- Experiencia laboral -->
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">EXPERIENCIA PROFESIONAL</h2>
+            <div class="text-sm" style="font-size: 10pt; line-height: 1.4;">
+                {{ experience|linebreaks }}
+            </div>
+        </div>
+        
+        <!-- Educación -->
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">EDUCACIÓN</h2>
+            <div class="text-sm" style="font-size: 10pt; line-height: 1.4;">
+                {{ education|linebreaks }}
+            </div>
+        </div>
+        
+        <!-- Habilidades -->
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">HABILIDADES TÉCNICAS</h2>
+            <div class="text-sm" style="font-size: 10pt; line-height: 1.4;">
+                {{ skills|linebreaks }}
+            </div>
+        </div>
+        
+        <!-- Certificaciones -->
+        {% if certifications %}
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">CERTIFICACIONES Y CURSOS</h2>
+            <div class="text-sm" style="font-size: 10pt; line-height: 1.4;">
+                {{ certifications|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Idiomas -->
+        {% if languages %}
+        <div class="mb-5">
+            <h2 class="text-lg font-bold border-b pb-1 mb-2 text-gray-900" style="font-size: 12pt;">IDIOMAS</h2>
+            <div class="text-sm" style="font-size: 10pt; line-height: 1.4;">
+                {{ languages|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="flex flex-col md:flex-row justify-between space-y-4 md:space-y-0">
+        <a href="{% url 'cv_form' %}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 text-center">
+            <i class="fas fa-arrow-left mr-2"></i>Volver al Formulario
+        </a>
+        <div class="flex space-x-4">
+            <button onclick="exportToPDF()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                <i class="fas fa-file-pdf mr-2"></i>Exportar a PDF
+            </button>
+            <button onclick="exportToWord()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                <i class="fas fa-file-word mr-2"></i>Exportar a Word
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay de carga para PDF -->
+<div id="pdf-loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl text-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p class="text-gray-800 dark:text-gray-200 text-lg">Generando PDF...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<!-- Librería para exportar a Word -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<script>
+// Función para exportar el CV a PDF
+function exportToPDF() {
+    // Mostrar overlay de carga
+    const loadingOverlay = document.getElementById('pdf-loading-overlay');
+    loadingOverlay.classList.remove('hidden');
+    
+    // Obtener el elemento del CV
+    const element = document.getElementById('cv-content');
+    
+    // Crear un clon del elemento para no afectar el original
+    const elementClone = element.cloneNode(true);
+    
+    // Ajustar estilos para el clon - Tamaño A4 exacto
+    elementClone.style.width = '210mm'; // Ancho de A4
+    elementClone.style.minHeight = '297mm'; // Alto de A4
+    elementClone.style.padding = '20mm'; // Márgenes internos
+    elementClone.style.position = 'absolute';
+    elementClone.style.left = '-9999px';
+    elementClone.style.top = '0';
+    elementClone.style.backgroundColor = '#ffffff';
+    elementClone.style.color = '#000000';
+    elementClone.style.boxSizing = 'border-box';
+    elementClone.style.fontFamily = 'Arial, sans-serif';
+    
+    // Ajustar estilos específicos para mejorar la legibilidad en PDF
+    const headings = elementClone.querySelectorAll('h1, h2, h3, h4, h5, h6');
+    headings.forEach(heading => {
+        heading.style.color = '#000000';
+        heading.style.marginBottom = '8pt';
+        heading.style.fontWeight = 'bold';
+        heading.style.borderBottom = '1pt solid #000000';
+        heading.style.paddingBottom = '3pt';
+    });
+    
+    const texts = elementClone.querySelectorAll('p, span, div');
+    texts.forEach(text => {
+        text.style.color = '#000000';
+    });
+    
+    // Ajustar el título principal
+    const mainTitle = elementClone.querySelector('h1');
+    if (mainTitle) {
+        mainTitle.style.borderBottom = 'none';
+        mainTitle.style.marginBottom = '4pt';
+    }
+    
+    document.body.appendChild(elementClone);
+    
+    // Crear instancia de jsPDF
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+    });
+    
+    // Usar html2canvas para capturar el contenido como imagen
+    html2canvas(elementClone, {
+        scale: 3, // Mayor calidad para impresión
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        width: elementClone.offsetWidth,
+        height: elementClone.scrollHeight,
+        windowWidth: elementClone.scrollWidth,
+        onclone: function(clonedDoc) {
+            // Asegurar que todos los estilos se apliquen correctamente
+            const clonedElement = clonedDoc.getElementById('cv-content');
+            if (clonedElement) {
+                clonedElement.style.width = '210mm';
+                clonedElement.style.padding = '20mm';
+                clonedElement.style.backgroundColor = '#ffffff';
+                clonedElement.style.color = '#000000';
+            }
+        }
+    }).then(canvas => {
+        // Eliminar el clon
+        document.body.removeChild(elementClone);
+        
+        const imgData = canvas.toDataURL('image/jpeg', 1.0); // JPEG para mejor compresión
+        const imgWidth = doc.internal.pageSize.getWidth();
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        // Calcular el número de páginas necesarias
+        const pageHeight = doc.internal.pageSize.getHeight();
+        let heightLeft = imgHeight;
+        let position = 0;
+        
+        // Agregar primera página
+        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+        
+        // Agregar páginas adicionales si es necesario
+        while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            doc.addPage();
+            doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+        
+        // Guardar el PDF
+        doc.save('CV_ATS_Optimizado.pdf');
+        
+        // Ocultar overlay de carga
+        loadingOverlay.classList.add('hidden');
+    }).catch(error => {
+        // Eliminar el clon en caso de error
+        if (document.body.contains(elementClone)) {
+            document.body.removeChild(elementClone);
+        }
+        
+        // Ocultar overlay de carga
+        loadingOverlay.classList.add('hidden');
+        
+        console.error('Error al generar PDF:', error);
+        alert('Error al generar el PDF. Por favor, inténtalo de nuevo.');
+    });
+}
+
+// Función para exportar el CV a Word
+function exportToWord() {
+    // Obtener el elemento del CV
+    const element = document.getElementById('cv-content');
+    
+    // Crear un clon del elemento
+    const elementClone = element.cloneNode(true);
+    
+    // Ajustar estilos para Word
+    elementClone.style.width = '21cm';
+    elementClone.style.minHeight = '29.7cm';
+    elementClone.style.padding = '2cm';
+    elementClone.style.backgroundColor = '#ffffff';
+    elementClone.style.color = '#000000';
+    elementClone.style.fontFamily = 'Arial, sans-serif';
+    elementClone.style.fontSize = '12pt';
+    elementClone.style.lineHeight = '1.4';
+    
+    // Ajustar estilos específicos para Word
+    const headings = elementClone.querySelectorAll('h1, h2, h3, h4, h5, h6');
+    headings.forEach(heading => {
+        heading.style.fontWeight = 'bold';
+        heading.style.borderBottom = '1pt solid #000000';
+        heading.style.paddingBottom = '3pt';
+        heading.style.marginBottom = '12pt';
+    });
+    
+    // Ajustar el título principal
+    const mainTitle = elementClone.querySelector('h1');
+    if (mainTitle) {
+        mainTitle.style.borderBottom = 'none';
+        mainTitle.style.marginBottom = '6pt';
+    }
+    
+    // Crear contenido HTML para Word
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    font-size: 12pt;
+                    line-height: 1.4;
+                    margin: 0;
+                    padding: 2cm;
+                    color: #000000;
+                    background: #ffffff;
+                }
+                h1 { 
+                    font-size: 18pt; 
+                    font-weight: bold; 
+                    margin-bottom: 6pt; 
+                    text-align: center;
+                }
+                h2 { 
+                    font-size: 14pt; 
+                    font-weight: bold; 
+                    margin-bottom: 12pt; 
+                    border-bottom: 1pt solid #000000; 
+                    padding-bottom: 3pt; 
+                }
+                p { 
+                    margin-bottom: 8pt; 
+                    text-align: justify;
+                }
+                .contact-info {
+                    text-align: center;
+                    margin-bottom: 12pt;
+                }
+            </style>
+        </head>
+        <body>
+            ${elementClone.outerHTML}
+        </body>
+        </html>
+    `;
+    
+    // Crear blob y descargar
+    const blob = new Blob([htmlContent], { type: 'application/msword' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'CV_ATS_Optimizado.doc';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+{% endblock %}
